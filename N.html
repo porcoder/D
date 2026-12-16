@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>N</title>
+</head>
+<body style="background: #111; color: #0f0; font-family: monospace; padding: 20px;">
+
+  
+  
+  <input id="textInput" rows="4" cols="40" placeholder="">
+  
+  <input type="number" id="shiftInput" value="2" min="0" max="3333"><br><br>
+  
+  <button onclick="run()">Ввести</button>
+  
+  <p id="output" style="color: #fff; font-size: 18px;"></p>
+
+
+
+
+
+  <script>
+    function run() {
+      const text = document.getElementById("textInput").value;
+      const shift = Number(document.getElementById("shiftInput").value);
+      const alphabet = "абвгдеёжзийклмнопрстуфхцчшщъыьэюя";
+      const len = alphabet.length;
+      let result = "";
+
+      const step = shift % len;
+
+      for (let char of text) {
+        const isUpper = char === char.toUpperCase();
+        const lowerChar = char.toLowerCase();
+        const index = alphabet.indexOf(lowerChar);
+
+        if (index === -1) {
+          result += char;
+        } else {
+          const newIndex = (index - step + len) % len;
+          const decryptedChar = alphabet[newIndex];
+          result += isUpper ? decryptedChar.toUpperCase() : decryptedChar;
+        }
+      }
+
+      document.getElementById("output").textContent = result;
+    }
+  </script>
+
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

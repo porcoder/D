@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>L</title>
+  <style>
+    body {
+      margin: 0;
+      background-color: #000;
+      color: #0f0;
+      font-family: monospace;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* Картинка на весь экран, изначально полностью чёрная (brightness 0) */
+    #bgImage {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      object-fit: cover; /* Растягивает картинку без искажений */
+      filter: brightness(0); /* 0 = полная темнота */
+      transition: filter 6s ease-in; /* Плавный выход из темноты за 6 секунд */
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* Класс для проявления картинки */
+    #bgImage.visible {
+      filter: brightness(1); /* 1 = нормальная яркость */
+    }
+
+    /* Окно терминала поверх картинки */
+    #terminalBox {
+      position: relative;
+      z-index: 2;
+      background: #0a0a0a;
+      padding: 30px;
+      border: 1px solid #0f0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 15px;
+      transition: opacity 1.5s ease-out; /* Плавное исчезновение окна */
+    }
+
+    /* Класс для скрытия окна */
+    #terminalBox.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    input, button {
+      background: #111;
+      color: #0f0;
+      border: 1px solid #0f0;
+      padding: 8px 12px;
+      font-family: monospace;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #0f0;
+      color: #000;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Впишите точное имя вашей картинки с расширением (.jpg, .png и т.д.) -->
+  <img id="bgImage" src="L2.jpg" alt="">
+
+  <div id="terminalBox">
+    <h3>ШАГ 1: Загрузите повреждённый файл</h3>
+    <input type="file" id="fileInput">
+
+    <h3>ШАГ 2: Укажите правильное расширение</h3>
+    <div>
+      <span>Имя файла: <b id="fileNameDisplay">не выбран</b> . </span>
+      <input type="text" id="extInput" placeholder="mp3" size="10">
+    </div>
+
+    <button onclick="launchFile()">Запустить файл</button>
+    <p id="status"></p>
+  </div>
+
+  <audio id="player"></audio>
+
+  <script>
+    const fileInput = document.getElementById("fileInput");
+    const fileNameDisplay = document.getElementById("fileNameDisplay");
+    const statusText = document.getElementById("status");
+    const player = document.getElementById("player");
+    const bgImage = document.getElementById("bgImage");
+    const terminalBox = document.getElementById("terminalBox");
+
+    fileInput.addEventListener("change", () => {
+      const file = fileInput.files[0];
+      if (file) {
+        const nameWithoutExt = file.name.split('.').slice(0, -1).join('.') || file.name;
+        fileNameDisplay.textContent = nameWithoutExt;
+      }
+    });
+
+    function launchFile() {
+      const file = fileInput.files[0];
+      const enteredExt = document.getElementById("extInput").value.trim().toLowerCase().replace('.', '');
+
+      if (!file) {
+        statusText.textContent = "ОШИБКА: Сначала выберите файл!";
+        statusText.style.color = "red";
+        return;
+      }
+
+      if (enteredExt === "mp3") {
+        // 1. Запускаем музыку
+        const fileURL = URL.createObjectURL(file);
+        player.src = fileURL;
+        player.play();
+
+        // 2. Прячем окно с кнопками и полями ввода
+        terminalBox.classList.add("hidden");
+
+        // 3. Плавно проявляем картинку из темноты
+        bgImage.classList.add("visible");
+      } else {
+        statusText.textContent = `ОШИБКА: Неизвестный формат ".${enteredExt}"`;
+        statusText.style.color = "red";
+      }
+    }
+  </script>
+
+</body>
+</html>
