@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>N</title>
+  <style>
+    @font-face {
+      font-family: 'SignalisMunro';
+      src: url('../media/MUNRO.otf') format('opentype');
+      font-weight: normal;
+      font-style: normal;
+    }
+
+    body, input, button, p, a {
+      font-family: 'SignalisMunro', monospace;
+      -webkit-font-smoothing: none;
+    }
+
+    body {
+      margin: 0;
+      background-color: #050505;
+      color: #0f0;
+      font-size: 20px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    #crtOverlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background:
+        linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.4) 50%),
+        radial-gradient(circle, rgba(0,0,0,0) 65%, rgba(0,0,0,0.85) 100%);
+      background-size: 100% 4px, 100% 100%;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .terminal-box {
+      background: rgba(12, 12, 12, 0.9);
+      border: 1px solid #0f0;
+      box-shadow: 0 0 20px rgba(0, 255, 0, 0.08);
+      padding: 35px 40px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      max-width: 480px;
+      width: 90%;
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      width: 100%;
+    }
+
+    input, button {
+      background: #111;
+      color: #0f0;
+      border: 1px solid #0f0;
+      padding: 10px 14px;
+      font-size: 20px;
+      outline: none;
+      transition: 0.2s;
+    }
+
+    #textInput {
+      flex: 1;
+      min-width: 0;
+    }
+
+    #shiftInput {
+      width: 75px;
+      text-align: center;
+    }
+
+    input::placeholder {
+      color: rgba(0, 255, 0, 0.35);
+    }
+
+    input:focus {
+      box-shadow: 0 0 10px rgba(0, 255, 0, 0.3);
+    }
+
+    button {
+      cursor: pointer;
+      width: 100%;
+    }
+
+    button:hover {
+      background: #0f0;
+      color: #000;
+    }
+
+    #output {
+      margin: 5px 0 0 0;
+      padding: 14px;
+      width: 100%;
+      box-sizing: border-box;
+      min-height: 54px;
+      background: #090909;
+      border: 1px dashed rgba(0, 255, 0, 0.4);
+      color: #ffffff;
+      font-size: 22px;
+      text-align: center;
+      word-break: break-word;
+    }
+
+    #nextStageLink, #nextStageLink:visited, #nextStageLink:active {
+      display: none;
+      width: 100%;
+      box-sizing: border-box;
+      text-align: center;
+      text-decoration: none;
+      background: #111;
+      color: #0f0;
+      border: 1px solid #0f0;
+      padding: 10px 14px;
+      font-size: 20px;
+      transition: 0.2s;
+    }
+
+    #nextStageLink:hover {
+      background: #0f0;
+      color: #000;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="crtOverlay"></div>
+
+  <div class="terminal-box">
+    <div class="controls">
+      <input type="text" id="textInput" placeholder="...">
+      <input type="number" id="shiftInput" value="6846" min="1" max="888888" title="Сдвиг">
+    </div>
+
+    <button onclick="run()">Ввести</button>
+
+    <p id="output"></p>
+
+    <a id="nextStageLink" href="../D/index.html">Продолжить →</a>
+  </div>
+
+  <audio id="bgNoise" src="../media/pylesos.wav" loop></audio>
+
+  <script>
+    const textInput = document.getElementById("textInput");
+    const shiftInput = document.getElementById("shiftInput");
+    const nextStageLink = document.getElementById("nextStageLink");
+    const bgNoise = document.getElementById("bgNoise");
+
+    function startAudio() {
+      if (bgNoise.paused) {
+        bgNoise.play().catch(() => {});
+      }
+    }
+
+    window.addEventListener("load", startAudio);
+    document.addEventListener("click", startAudio, { once: true });
+    document.addEventListener("keydown", startAudio, { once: true });
+
+    textInput.addEventListener("keydown", (e) => { if (e.key === "Enter") run(); });
+    shiftInput.addEventListener("keydown", (e) => { if (e.key === "Enter") run(); });
+
+    function run() {
+      startAudio();
+      const text = textInput.value;
+      const shift = Number(shiftInput.value);
+      const alphabet = "абвгдеёжзийклмнопрстуфхцчшщъыьэюя";
+      const len = alphabet.length;
+      let result = "";
+
+      const step = ((shift % len) + len) % len;
+
+      for (let char of text) {
+        const isUpper = char === char.toUpperCase();
+        const lowerChar = char.toLowerCase();
+        const index = alphabet.indexOf(lowerChar);
+
+        if (index === -1) {
+          result += char;
+        } else {
+          const newIndex = (index - step + len) % len;
+          const decryptedChar = alphabet[newIndex];
+          result += isUpper ? decryptedChar.toUpperCase() : decryptedChar;
+        }
+      }
+
+      document.getElementById("output").textContent = result;
+
+      if (result.trim().toLowerCase() === 'напиши на своей странице стим "макарон"') {
+        nextStageLink.style.display = "block";
+      } else {
+        nextStageLink.style.display = "none";
+      }
+    }
+  </script>
+
+</body>
+</html>
