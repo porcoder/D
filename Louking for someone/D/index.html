@@ -48,17 +48,24 @@
       transition: none;
     }
 
-    #bgVideo {
+       #bgVideo {
       position: fixed;
       top: 0;
       left: 0;
       width: 100vw;
       height: 100vh;
       object-fit: cover;
-      filter: brightness(0.1);
+      filter: brightness(0);
+      transition: filter 8s ease-in; /* плавный выход */
       z-index: -1;
       pointer-events: none;
     }
+
+    #bgVideo.visible {
+      filter: brightness(.7);
+    }
+
+		
 
     #startOverlay {
       position: fixed;
@@ -416,14 +423,17 @@
       }
     });
 
-    function enterTerminal() {
+        function enterTerminal() {
       document.getElementById("startOverlay").style.display = "none";
       if (bgMusic.paused) {
         bgMusic.play();
       }
-      document.getElementById("bgVideo").play();
+      const bgVideo = document.getElementById("bgVideo");
+      bgVideo.play();
+      bgVideo.classList.add("visible");
       passwordInput.focus();
     }
+
 
     function playScareSound() {
       const customAudio = document.getElementById("scareAudio");
