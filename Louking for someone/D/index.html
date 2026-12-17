@@ -64,7 +64,7 @@
       transition: none;
     }
 
-       #bgVideo {
+          #bgVideo {
       position: fixed;
       top: 0;
       left: 0;
@@ -72,14 +72,21 @@
       height: 100vh;
       object-fit: cover;
       filter: brightness(0);
-      transition: filter 8s ease-in; /* плавный выход */
       z-index: -1;
       pointer-events: none;
     }
 
     #bgVideo.visible {
-      filter: brightness(.7);
+      filter: brightness(0.7);
+      transition: filter 2s ease-in;
     }
+
+    #bgVideo.dimmed {
+      filter: brightness(0.1);
+      transition: filter .3s ease-out;
+    }
+
+
 
 		
 
@@ -577,12 +584,17 @@
       }, startDelay);
     }
 
-    function chooseNo() {
+        function chooseNo() {
       const flash = document.getElementById("flashOverlay");
       flash.classList.add("active");
       setTimeout(() => {
         flash.classList.remove("active");
       }, 250);
+
+      	const bgVideo = document.getElementById("bgVideo");
+      	bgVideo.classList.remove("visible");
+      	bgVideo.classList.add("dimmed");
+
 
       playScareSound();
 
@@ -595,6 +607,7 @@
 
       showCreepyLink();
     }
+
 
     function showCreepyLink() {
       const finalAction = document.getElementById("finalAction");
