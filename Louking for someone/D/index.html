@@ -16,6 +16,22 @@
       -webkit-font-smoothing: none;
     }
 
+		#preloadScreen {
+      position: fixed;
+      inset: 0;
+      background-color: #000000;
+      z-index: 9999;
+      transition: opacity 0.6s ease-out;
+    }
+
+    #preloadScreen.done {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+
+		
+
     body {
       background-color: #000000;
       color: #d93818;
@@ -48,17 +64,24 @@
       transition: none;
     }
 
-    #bgVideo {
+       #bgVideo {
       position: fixed;
       top: 0;
       left: 0;
       width: 100vw;
       height: 100vh;
       object-fit: cover;
-      filter: brightness(0.1);
+      filter: brightness(0);
+      transition: filter 8s ease-in; /* плавный выход */
       z-index: -1;
       pointer-events: none;
     }
+
+    #bgVideo.visible {
+      filter: brightness(.7);
+    }
+
+		
 
     #startOverlay {
       position: fixed;
@@ -359,6 +382,8 @@
 
 <body>
 
+	  <div id="preloadScreen"></div>
+
   <div id="flashOverlay"></div>
 
   <video id="bgVideo" src="../media/SIGNALIS-muted-3.mp4" autoplay loop muted playsinline></video>
@@ -416,14 +441,17 @@
       }
     });
 
-    function enterTerminal() {
+        function enterTerminal() {
       document.getElementById("startOverlay").style.display = "none";
       if (bgMusic.paused) {
         bgMusic.play();
       }
-      document.getElementById("bgVideo").play();
+      const bgVideo = document.getElementById("bgVideo");
+      bgVideo.play();
+      bgVideo.classList.add("visible");
       passwordInput.focus();
     }
+
 
     function playScareSound() {
       const customAudio = document.getElementById("scareAudio");
@@ -606,6 +634,50 @@
     secretCorner.addEventListener("mouseleave", () => {
       clearTimeout(hoverTimer);
     });
+
+		    function waitAllMedia() {
+      const preloadScreen = document.getElementById("preloadScreen");
+      const mediaElements = document.querySelectorAll("video, audio");
+      const images = document.querySelectorAll("img");
+      const tasks = [];
+
+      mediaElements.forEach((el) => {
+        if (!el.getAttribute("src")) return;
+        el.preload = "auto";
+        el.load();
+
+        if (el.readyState < 3) {
+          tasks.push(
+            new Promise((resolve) => {
+              el.addEventListener("canplay", resolve, { once: true });
+              el.addEventListener("error", resolve, { once: true });
+            })
+          );
+        }
+      });
+
+      images.forEach((img) => {
+        if (!img.complete) {
+          tasks.push(
+            new Promise((resolve) => {
+              img.addEventListener("load", resolve, { once: true });
+              img.addEventListener("error", resolve, { once: true });
+            })
+          );
+        }
+      });
+
+      const safetyTimeout = new Promise((resolve) => setTimeout(resolve, 10000));
+
+      Promise.race([Promise.all(tasks), safetyTimeout]).then(() => {
+        // preloadScreen.classList.add("done");
+       // setTimeout(() => preloadScreen.remove(), 600); //плавный уход чёрного экрана
+				preloadScreen.remove();
+      });
+    }
+
+    window.addEventListener("load", waitAllMedia);
+
   </script>
 
 </body>

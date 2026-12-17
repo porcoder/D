@@ -17,6 +17,22 @@
       -webkit-font-smoothing: none;
     }
 
+		    #preloadScreen {
+      position: fixed;
+      inset: 0;
+      background-color: #000000;
+      z-index: 9999;
+      transition: opacity 0.6s ease-out;
+    }
+
+    #preloadScreen.done {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+
+
+
     body {
       margin: 0;
       background-color: #050505;
@@ -101,6 +117,8 @@
 </head>
 <body>
 
+	  <div id="preloadScreen"></div>
+
   <div id="fadeCurtain"></div>
 
   <div id="tiledBg"></div>
@@ -115,7 +133,7 @@
 
   <audio id="bgMusic" src="../media/Toteninsel_SH.wav" loop></audio>
 
-  <script>
+    <script>
     const ENABLE_NOISE = true;
     const ENABLE_LINES = true;
     const MUSIC_VOLUME = 0.35;
@@ -135,14 +153,49 @@
     bgMusic.volume = MUSIC_VOLUME;
     let currentTrack = 0;
 
-    window.addEventListener("load", () => {
-      bgMusic.src = PLAYLIST[0];
-      bgMusic.play().catch(() => {});
+    function waitAllMedia() {
+      const preloadScreen = document.getElementById("preloadScreen");
+      const tasks = [];
 
-      setTimeout(() => {
-        document.getElementById("fadeCurtain").classList.add("lifted");
-      }, 1000);
-    });
+      tasks.push(
+        new Promise((resolve) => {
+          const bgImg = new Image();
+          bgImg.src = "../media/ElsterAriana.jpg";
+          bgImg.onload = resolve;
+          bgImg.onerror = resolve;
+        })
+      );
+
+      PLAYLIST.forEach((trackSrc) => {
+        tasks.push(
+          new Promise((resolve) => {
+            const tempAudio = new Audio();
+            tempAudio.preload = "auto";
+            tempAudio.src = trackSrc;
+            tempAudio.addEventListener("canplay", resolve, { once: true });
+            tempAudio.addEventListener("error", resolve, { once: true });
+            tempAudio.load();
+          })
+        );
+      });
+
+      const safetyTimeout = new Promise((resolve) => setTimeout(resolve, 10000));
+
+      Promise.race([Promise.all(tasks), safetyTimeout]).then(() => {
+       // preloadScreen.classList.add("done");
+       // setTimeout(() => preloadScreen.remove(), 600); //плавный уход чёрного экрана
+				preloadScreen.remove();
+
+        bgMusic.src = PLAYLIST[0];
+        bgMusic.play().catch(() => {});
+
+        setTimeout(() => {
+          document.getElementById("fadeCurtain").classList.add("lifted");
+        }, 1000);
+      });
+    }
+
+    window.addEventListener("load", waitAllMedia);
 
     document.addEventListener("click", () => {
       if (bgMusic.paused) {
@@ -155,6 +208,7 @@
       }
     });
   </script>
+
 
 </body>
 </html>

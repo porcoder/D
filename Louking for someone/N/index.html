@@ -42,6 +42,31 @@
       z-index: 10;
     }
 
+    #startOverlay {
+      position: fixed;
+      inset: 0;
+      background-color: #050505;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 999;
+    }
+
+    #startOverlay button {
+      width: auto;
+      background: #111;
+      color: #0f0;
+      border: 1px solid #0f0;
+      padding: 15px 30px;
+      font-size: 20px;
+      cursor: pointer;
+    }
+
+    #startOverlay button:hover {
+      background: #0f0;
+      color: #000;
+    }
+
     .terminal-box {
       background: rgba(12, 12, 12, 0.9);
       border: 1px solid #0f0;
@@ -131,11 +156,18 @@
       background: #0f0;
       color: #000;
     }
+
+		
   </style>
 </head>
 <body>
+	
 
   <div id="crtOverlay"></div>
+
+  <div id="startOverlay">
+    <button onclick="enterTerminal()">[ ЗАПУСТИТЬ ]</button>
+  </div>
 
   <div class="terminal-box">
     <div class="controls">
@@ -150,7 +182,7 @@
     <a id="nextStageLink" href="../D/index.html">Продолжить →</a>
   </div>
 
-  <audio id="bgNoise" src="../media/pylesos.wav" loop></audio>
+  <audio id="bgNoise" src="../media/pylesos-3.wav" loop></audio>
 
   <script>
     const textInput = document.getElementById("textInput");
@@ -158,21 +190,20 @@
     const nextStageLink = document.getElementById("nextStageLink");
     const bgNoise = document.getElementById("bgNoise");
 
-    function startAudio() {
-      if (bgNoise.paused) {
-        bgNoise.play().catch(() => {});
-      }
-    }
+    bgNoise.volume = .5;
 
-    window.addEventListener("load", startAudio);
-    document.addEventListener("click", startAudio, { once: true });
-    document.addEventListener("keydown", startAudio, { once: true });
+    function enterTerminal() {
+      document.getElementById("startOverlay").style.display = "none";
+      if (bgNoise.paused) {
+        bgNoise.play();
+      }
+      textInput.focus();
+    }
 
     textInput.addEventListener("keydown", (e) => { if (e.key === "Enter") run(); });
     shiftInput.addEventListener("keydown", (e) => { if (e.key === "Enter") run(); });
 
     function run() {
-      startAudio();
       const text = textInput.value;
       const shift = Number(shiftInput.value);
       const alphabet = "абвгдеёжзийклмнопрстуфхцчшщъыьэюя";
