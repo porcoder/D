@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>With me</title>
+  <style>
+    @font-face {
+      font-family: 'SignalisMunro';
+      src: url('../media/MUNRO.otf') format('opentype');
+      font-weight: normal;
+      font-style: normal;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'SignalisMunro', monospace;
+      -webkit-font-smoothing: none;
+    }
+
+    body {
+      margin: 0;
+      background-color: #050505;
+      color: #c4c4c4;
+      font-size: 20px;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    #tiledBg {
+      position: fixed;
+      inset: 0;
+      background-image: url('../media/ElsterAriana.jpg');
+      background-repeat: repeat-x;
+      background-size: auto 100vh;
+      background-position: left top;
+      filter: brightness(0.22) contrast(1.1);
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    #crtLines {
+      position: fixed;
+      inset: 0;
+      background:
+        linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.45) 50%),
+        radial-gradient(circle, rgba(0,0,0,0) 60%, rgba(0,0,0,0.85) 100%);
+      background-size: 100% 4px, 100% 100%;
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    #staticNoise {
+      position: fixed;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 0);
+      background-size: 6px 6px;
+      z-index: 9;
+      pointer-events: none;
+      animation: noiseShift 0.18s steps(2) infinite;
+    }
+
+    @keyframes noiseShift {
+      0%   { transform: translate(0, 0); }
+      25%  { transform: translate(-3px, 4px); }
+      50%  { transform: translate(4px, -2px); }
+      75%  { transform: translate(-2px, -4px); }
+      100% { transform: translate(3px, 2px); }
+    }
+
+    .off {
+      display: none !important;
+    }
+
+    #content {
+      position: relative;
+      z-index: 5;
+      text-align: center;
+      padding: 20px;
+    }
+
+    #fadeCurtain {
+      position: fixed;
+      inset: 0;
+      background-color: #000000;
+      opacity: 1;
+      pointer-events: none;
+      z-index: 20;
+      transition: opacity 20s ease-in-out;
+    }
+
+    #fadeCurtain.lifted {
+      opacity: 0;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="fadeCurtain"></div>
+
+  <div id="tiledBg"></div>
+
+  <div id="staticNoise"></div>
+
+  <div id="crtLines"></div>
+
+  <div id="content">
+    <p>...</p>
+  </div>
+
+  <audio id="bgMusic" src="../media/Toteninsel_SH.wav" loop></audio>
+
+  <script>
+    const ENABLE_NOISE = true;
+    const ENABLE_LINES = true;
+    const MUSIC_VOLUME = 0.35;
+
+    const PLAYLIST = [
+      "../media/Toteninsel_SH.wav",
+      "../media/As.wav"
+    ];
+
+    const noiseLayer = document.getElementById("staticNoise");
+    const linesLayer = document.getElementById("crtLines");
+    const bgMusic = document.getElementById("bgMusic");
+
+    if (!ENABLE_NOISE) noiseLayer.classList.add("off");
+    if (!ENABLE_LINES) linesLayer.classList.add("off");
+
+    bgMusic.volume = MUSIC_VOLUME;
+    let currentTrack = 0;
+
+    window.addEventListener("load", () => {
+      bgMusic.src = PLAYLIST[0];
+      bgMusic.play().catch(() => {});
+
+      setTimeout(() => {
+        document.getElementById("fadeCurtain").classList.add("lifted");
+      }, 1000);
+    });
+
+    document.addEventListener("click", () => {
+      if (bgMusic.paused) {
+        bgMusic.src = PLAYLIST[currentTrack];
+        bgMusic.play();
+      } else {
+        currentTrack = (currentTrack + 1) % PLAYLIST.length;
+        bgMusic.src = PLAYLIST[currentTrack];
+        bgMusic.play();
+      }
+    });
+  </script>
+
+</body>
+</html>
