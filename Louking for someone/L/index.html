@@ -286,7 +286,7 @@
 
         const fileURL = URL.createObjectURL(file);
         player.src = fileURL;
-
+				player.volume = 0.65;
         setTimeout(() => {
           bgVideo.pause();
           player.play();
