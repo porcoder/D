@@ -150,13 +150,15 @@
     <a id="nextStageLink" href="../D/index.html">Продолжить →</a>
   </div>
 
-  <audio id="bgNoise" src="../media/pylesos.wav" autoplay loop></audio>
+  <audio id="bgNoise" src="../media/pylesos.wav" loop></audio>
 
   <script>
     const textInput = document.getElementById("textInput");
     const shiftInput = document.getElementById("shiftInput");
     const nextStageLink = document.getElementById("nextStageLink");
     const bgNoise = document.getElementById("bgNoise");
+
+    bgNoise.volume = .5; 
 
     function startAudio() {
       if (bgNoise.paused) {
@@ -167,6 +169,8 @@
     window.addEventListener("load", startAudio);
     document.addEventListener("click", startAudio, { once: true });
     document.addEventListener("keydown", startAudio, { once: true });
+    document.addEventListener("pointerdown", startAudio, { once: true });
+
 
     textInput.addEventListener("keydown", (e) => { if (e.key === "Enter") run(); });
     shiftInput.addEventListener("keydown", (e) => { if (e.key === "Enter") run(); });
