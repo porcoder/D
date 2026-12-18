@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8">
-  <title>L</title>
+  <title>N</title>
   <style>
     @font-face {
       font-family: 'SignalisMunro';
@@ -16,79 +16,16 @@
       -webkit-font-smoothing: none;
     }
 
-	  * {
-      user-select: none;
-      -webkit-user-select: none;
-    }
-
-    input {
-      user-select: text;
-      -webkit-user-select: text;
-    }
-
-
-		#preloadScreen {
-      position: fixed;
-      inset: 0;
-      background-color: #000000;
-      z-index: 9999;
-      transition: opacity 0.6s ease-out;
-    }
-
-    #preloadScreen.done {
-      opacity: 0;
-      pointer-events: none;
-    }
-
-
-		
-
     body {
       margin: 0;
       background-color: #050505;
-      color: #b8b8b8;
+      color: #0f0;
       font-size: 20px;
       display: flex;
       justify-content: center;
       align-items: center;
       height: 100vh;
       overflow: hidden;
-    }
-
-    #bgImage {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100vw;
-      height: 100vh;
-      object-fit: cover;
-      filter: brightness(0);
-      transition: filter 6s ease-in;
-      z-index: 2;
-      pointer-events: none;
-    }
-
-    #bgImage.visible {
-      filter: brightness(.85);
-    }
-
-    #bgVideo {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100vw;
-      height: 100vh;
-      object-fit: cover;
-      filter: grayscale(100%) brightness(0.25) contrast(1.2);
-      z-index: 3;
-      pointer-events: none;
-      opacity: 1;
-      will-change: opacity;
-      transition: opacity 1s ease-out;
-    }
-
-    #bgVideo.fade-out {
-      opacity: 0 !important;
     }
 
     #crtOverlay {
@@ -98,392 +35,206 @@
       width: 100vw;
       height: 100vh;
       background:
-        linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.45) 50%),
-        radial-gradient(circle, rgba(0,0,0,0) 60%, rgba(0,0,0,0.85) 100%);
+        linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.4) 50%),
+        radial-gradient(circle, rgba(0,0,0,0) 65%, rgba(0,0,0,0.85) 100%);
       background-size: 100% 4px, 100% 100%;
       pointer-events: none;
       z-index: 10;
     }
 
-    @keyframes tvGlitch {
-      0%, 88%, 100% {
-        transform: translate(0, 0) skew(0deg);
-        filter: none;
-      }
-      89% {
-        transform: translate(-5px, 1px) skew(-2deg);
-        filter: brightness(1.4);
-      }
-      90% {
-        transform: translate(6px, -2px) skew(3deg);
-      }
-      91% {
-        transform: translate(-3px, 0) skew(0deg);
-        filter: contrast(2);
-      }
-      92% {
-        transform: translate(0, 0);
-      }
-      96% {
-        transform: translate(4px, 1px) skew(-1deg);
-      }
-      97% {
-        transform: translate(0, 0);
-      }
+    #startOverlay {
+      position: fixed;
+      inset: 0;
+      background-color: #050505;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 999;
     }
 
-    #terminalBox {
-      position: relative;
-      z-index: 5;
-      background: rgba(18, 18, 18, 0.82);
-      padding: 35px 45px;
-      border: 1px solid #8a8a8a;
-      box-shadow: 0 0 20px rgba(0, 0, 0, 0.9), inset 0 0 15px rgba(255, 255, 255, 0.04);
+    #startOverlay button {
+      width: auto;
+      background: #111;
+      color: #0f0;
+      border: 1px solid #0f0;
+      padding: 15px 30px;
+      font-size: 20px;
+      cursor: pointer;
+    }
+
+    #startOverlay button:hover {
+      background: #0f0;
+      color: #000;
+    }
+
+    .terminal-box {
+      background: rgba(12, 12, 12, 0.9);
+      border: 1px solid #0f0;
+      box-shadow: 0 0 20px rgba(0, 255, 0, 0.08);
+      padding: 35px 40px;
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 18px;
-      transition: opacity 1.5s ease-out;
-      animation: tvGlitch 5s infinite;
+      max-width: 480px;
+      width: 90%;
     }
 
-    #terminalBox.hidden {
-      opacity: 0;
-      pointer-events: none;
-    }
-
-    h3 {
-      margin: 0;
-      font-weight: normal;
-      letter-spacing: 1px;
-      text-shadow: 0 0 6px rgba(200, 200, 200, 0.4);
+    .controls {
+      display: flex;
+      gap: 10px;
+      width: 100%;
     }
 
     input, button {
-      background: #141414;
-      color: #c4c4c4;
-      border: 1px solid #7a7a7a;
-      padding: 8px 14px;
-      font-family: 'SignalisMunro', monospace;
-      font-size: 18px;
+      background: #111;
+      color: #0f0;
+      border: 1px solid #0f0;
+      padding: 10px 14px;
+      font-size: 20px;
       outline: none;
       transition: 0.2s;
     }
 
-    input[type="file"] {
-      padding: 10px 14px;
+    #textInput {
+      flex: 1;
+      min-width: 0;
     }
 
-    input[type="file"]::file-selector-button {
-      background: #1c1c1c;
-      color: #c4c4c4;
-      border: 1px solid #7a7a7a;
-      padding: 6px 12px;
-      margin-right: 12px;
-      font-family: 'SignalisMunro', monospace;
-      font-size: 18px;
-      cursor: pointer;
-      transition: 0.2s;
+    #shiftInput {
+      width: 75px;
+      text-align: center;
     }
 
-    input[type="file"]::file-selector-button:hover,
-    button:hover {
-      background: #b8b8b8;
-      color: #0a0a0a;
-      border-color: #b8b8b8;
+    input::placeholder {
+      color: rgba(0, 255, 0, 0.35);
+    }
+
+    input:focus {
+      box-shadow: 0 0 10px rgba(0, 255, 0, 0.3);
     }
 
     button {
       cursor: pointer;
+      width: 100%;
     }
 
-    #status {
-      margin: 0;
-      min-height: 24px;
-      color: #999;
+    button:hover {
+      background: #0f0;
+      color: #000;
     }
 
-    .glitch-red {
-      color: #d93818;
-      display: inline-block;
-      animation: textLag 4.5s steps(1) infinite;
+    #output {
+      margin: 5px 0 0 0;
+      padding: 14px;
+      width: 100%;
+      box-sizing: border-box;
+      min-height: 54px;
+      background: #090909;
+      border: 1px dashed rgba(0, 255, 0, 0.4);
+      color: #ffffff;
+      font-size: 22px;
+      text-align: center;
+      word-break: break-word;
     }
 
-    @keyframes textLag {
-      0%, 88%, 100% {
-        transform: translate(0, 0) skew(0deg);
-        opacity: 1;
-      }
-      89% {
-        transform: translate(-4px, 2px) skew(-14deg);
-        opacity: 0.6;
-      }
-      90.5% {
-        transform: translate(5px, -2px) skew(12deg);
-        opacity: 1;
-      }
-      92% {
-        transform: translate(-3px, -1px) skew(-8deg);
-        opacity: 0.8;
-      }
-      93.5% {
-        transform: translate(4px, 1px) skew(10deg);
-        opacity: 0.5;
-      }
-      95% {
-        transform: translate(-5px, 0) skew(-12deg);
-        opacity: 1;
-      }
-      96.5% {
-        transform: translate(3px, -2px) skew(8deg);
-      }
-      98% {
-        transform: translate(-3px, 1px) skew(-10deg);
-        opacity: 0.7;
-      }
+    #nextStageLink, #nextStageLink:visited, #nextStageLink:active {
+      display: none;
+      width: 100%;
+      box-sizing: border-box;
+      text-align: center;
+      text-decoration: none;
+      background: #111;
+      color: #0f0;
+      border: 1px solid #0f0;
+      padding: 10px 14px;
+      font-size: 20px;
+      transition: 0.2s;
     }
 
-		    .popup-video {
-      position: fixed;
-      z-index: 4;
-      pointer-events: none;
+    #nextStageLink:hover {
+      background: #0f0;
+      color: #000;
     }
 
+		
   </style>
 </head>
 <body>
-
-	  <div id="preloadScreen"></div>
-
-
-  <img id="bgImage" src="../media/L.jpg" alt="">
-
-  <video id="bgVideo" src="../media/TV.mp4" autoplay loop muted playsinline></video>
+	
 
   <div id="crtOverlay"></div>
 
-  <div id="terminalBox">
-    <h3>Верни его.</h3>
-    <input type="file" id="fileInput">
-
-    <div id="step2Block" style="display: none; flex-direction: column; align-items: center; gap: 15px;">
-      <h3 id="Youknow">Ты знаешь что делать.</h3>
-      <div>
-        <span><b id="fileNameDisplay"></b> . </span>
-        <input type="text" id="extInput" placeholder="missing" size="10">
-      </div>
-      <button onclick="launchFile()">Запустить</button>
-    </div>
-
-    <p id="status"></p>
+  <div id="startOverlay">
+    <button onclick="enterTerminal()">[ ЗАПУСТИТЬ ]</button>
   </div>
 
-  <audio id="player"></audio>
+  <div class="terminal-box">
+    <div class="controls">
+      <input type="text" id="textInput" placeholder="...">
+      <input type="number" id="shiftInput" value="6846" min="1" max="888888" title="Сдвиг">
+    </div>
 
-   <script>
-		
-    const POPUP_VIDEOS = [
-      { src: "../media/nevalyashka.webm", scale: 0.25 },
-      { src: "../media/youmu-sway.webm", scale: 0.4 }
-    ]; 
+    <button onclick="run()">Ввести</button>
 
-    const fileInput = document.getElementById("fileInput");
-    const fileNameDisplay = document.getElementById("fileNameDisplay");
-    const statusText = document.getElementById("status");
-    const player = document.getElementById("player");
-    const bgImage = document.getElementById("bgImage");
-    const bgVideo = document.getElementById("bgVideo");
-    const terminalBox = document.getElementById("terminalBox");
-    const step2Block = document.getElementById("step2Block");
+    <p id="output"></p>
 
-    const placedRects = [];
-    const cachedBlobs = {};
-    let canSpawnVideos = false;
+    <a id="nextStageLink" href="../D/index.html">Продолжить →</a>
+  </div>
 
-    fileInput.addEventListener("change", () => {
-      const file = fileInput.files[0];
-      statusText.textContent = "";
+  <audio id="bgNoise" src="../media/pylesos-3.wav" loop></audio>
 
-      if (file) {
-        const nameWithoutExt = file.name.split('.').slice(0, -1).join('.') || file.name;
-        fileNameDisplay.textContent = nameWithoutExt;
+  <script>
+    const textInput = document.getElementById("textInput");
+    const shiftInput = document.getElementById("shiftInput");
+    const nextStageLink = document.getElementById("nextStageLink");
+    const bgNoise = document.getElementById("bgNoise");
 
-        if (nameWithoutExt === "L") {
-          step2Block.style.display = "flex";
+    bgNoise.volume = .5;
+
+    function enterTerminal() {
+      document.getElementById("startOverlay").style.display = "none";
+      if (bgNoise.paused) {
+        bgNoise.play();
+      }
+      textInput.focus();
+    }
+
+    textInput.addEventListener("keydown", (e) => { if (e.key === "Enter") run(); });
+    shiftInput.addEventListener("keydown", (e) => { if (e.key === "Enter") run(); });
+
+    function run() {
+      const text = textInput.value;
+      const shift = Number(shiftInput.value);
+      const alphabet = "абвгдеёжзийклмнопрстуфхцчшщъыьэюя";
+      const len = alphabet.length;
+      let result = "";
+
+      const step = ((shift % len) + len) % len;
+
+      for (let char of text) {
+        const isUpper = char === char.toUpperCase();
+        const lowerChar = char.toLowerCase();
+        const index = alphabet.indexOf(lowerChar);
+
+        if (index === -1) {
+          result += char;
         } else {
-          step2Block.style.display = "none";
-          statusText.innerHTML = '<span class="glitch-red">ОШИБКА: это не он.</span>';
+          const newIndex = (index - step + len) % len;
+          const decryptedChar = alphabet[newIndex];
+          result += isUpper ? decryptedChar.toUpperCase() : decryptedChar;
         }
       }
-    });
 
-    function launchFile() {
-      const file = fileInput.files[0];
-      const enteredExt = document.getElementById("extInput").value.trim().toLowerCase().replace('.', '');
+      document.getElementById("output").textContent = result;
 
-      if (!file) {
-        statusText.textContent = "ОШИБКА: Сначала выберите файл!";
-        statusText.style.color = "#d93818";
-        return;
-      }
-
-      if (enteredExt === "mp3") {
-        terminalBox.classList.add("hidden");
-        bgVideo.classList.add("fade-out");
-
-        const fileURL = URL.createObjectURL(file);
-        player.src = fileURL;
-        player.volume = .35;
-
-        setTimeout(() => {
-          bgVideo.pause();
-          bgVideo.style.display = "none";
-          terminalBox.style.display = "none";
-          window.getSelection().removeAllRanges();
-          player.play();
-          bgImage.classList.add("visible");
-          canSpawnVideos = true;
-        }, 3000);
+      if (result.trim().toLowerCase() === 'напиши на своей странице стим "макарон"') {
+        nextStageLink.style.display = "block";
       } else {
-        statusText.textContent = `ОШИБКА`;
-        statusText.style.color = "#d93818";
+        nextStageLink.style.display = "none";
       }
     }
-
-    document.getElementById("extInput").addEventListener("keydown", function(event) {
-      if (event.key === "Enter") {
-        launchFile();
-      }
-    });
-
-    function spawnPopupVideo(videoIndex) {
-      if (!canSpawnVideos || !POPUP_VIDEOS[videoIndex]) {
-        return;
-      }
-
-      const selectedItem = POPUP_VIDEOS[videoIndex];
-
-      const vid = document.createElement("video");
-      vid.src = cachedBlobs[selectedItem.src] || selectedItem.src;
-      vid.className = "popup-video";
-      vid.autoplay = true;
-      vid.loop = true;
-      vid.muted = true;
-      vid.playsInline = true;
-      vid.style.visibility = "hidden";
-
-      document.body.appendChild(vid);
-
-      vid.addEventListener("loadedmetadata", () => {
-        const currentScale = selectedItem.scale || 1;
-        const vidW = Math.round((vid.videoWidth || 240) * currentScale);
-        const vidH = Math.round((vid.videoHeight || 140) * currentScale);
-        vid.style.width = vidW + "px";
-        vid.style.height = vidH + "px";
-
-        let x = 0;
-        let y = 0;
-        let foundSpot = false;
-
-        for (let attempt = 0; attempt < 150; attempt++) {
-          const maxX = Math.max(0, window.innerWidth - vidW);
-          const maxY = Math.max(0, window.innerHeight - vidH);
-
-          x = Math.floor(Math.random() * (maxX + 1));
-          y = Math.floor(Math.random() * (maxY + 1));
-
-          const candidate = { left: x, top: y, right: x + vidW, bottom: y + vidH };
-
-          const overlapsOthers = placedRects.some((r) => !(
-            candidate.right <= r.left ||
-            candidate.left >= r.right ||
-            candidate.bottom <= r.top ||
-            candidate.top >= r.bottom
-          ));
-
-          if (!overlapsOthers) {
-            placedRects.push(candidate);
-            foundSpot = true;
-            break;
-          }
-        }
-
-        if (!foundSpot) {
-          vid.remove();
-          return;
-        }
-
-        vid.style.left = x + "px";
-        vid.style.top = y + "px";
-        vid.style.visibility = "visible";
-        vid.play().catch(() => {});
-      }, { once: true });
-    }
-
-    document.addEventListener("click", () => {
-      spawnPopupVideo(0);
-    });
-
-    document.addEventListener("contextmenu", (e) => {
-      e.preventDefault();
-      spawnPopupVideo(1);
-    });
-
-    function waitAllMedia() {
-      const preloadScreen = document.getElementById("preloadScreen");
-      const mediaElements = document.querySelectorAll("video, audio");
-      const images = document.querySelectorAll("img");
-      const tasks = [];
-
-      mediaElements.forEach((el) => {
-        if (!el.getAttribute("src")) return;
-        el.preload = "auto";
-        el.load();
-
-        if (el.readyState < 3) {
-          tasks.push(
-            new Promise((resolve) => {
-              el.addEventListener("canplay", resolve, { once: true });
-              el.addEventListener("error", resolve, { once: true });
-            })
-          );
-        }
-      });
-
-      images.forEach((img) => {
-        if (!img.complete) {
-          tasks.push(
-            new Promise((resolve) => {
-              img.addEventListener("load", resolve, { once: true });
-              img.addEventListener("error", resolve, { once: true });
-            })
-          );
-        }
-      });
-
-      POPUP_VIDEOS.forEach((item) => {
-        tasks.push(
-          fetch(item.src)
-            .then((res) => res.blob())
-            .then((blob) => {
-              cachedBlobs[item.src] = URL.createObjectURL(blob);
-            })
-            .catch(() => {})
-        );
-      });
-
-      const safetyTimeout = new Promise((resolve) => setTimeout(resolve, 10000));
-
-      Promise.race([Promise.all(tasks), safetyTimeout]).then(() => {
-        preloadScreen.remove();
-      });
-    }
-
-    window.addEventListener("load", waitAllMedia);
   </script>
-
-
-
 
 </body>
 </html>

@@ -16,6 +16,17 @@
       -webkit-font-smoothing: none;
     }
 
+	  * {
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    input {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+
 		#preloadScreen {
       position: fixed;
       inset: 0;
@@ -270,10 +281,11 @@
   <audio id="player"></audio>
 
    <script>
+		
     const POPUP_VIDEOS = [
-      "../media/nevalyashka.webm",
-      "../media/youmu-sway.webm"
-    ];
+      { src: "../media/nevalyashka.webm", scale: 0.25 },
+      { src: "../media/youmu-sway.webm", scale: 0.4 }
+    ]; 
 
     const fileInput = document.getElementById("fileInput");
     const fileNameDisplay = document.getElementById("fileNameDisplay");
@@ -285,7 +297,8 @@
     const step2Block = document.getElementById("step2Block");
 
     const placedRects = [];
-    let isLaunching = false;
+    const cachedBlobs = {};
+    let canSpawnVideos = false;
 
     fileInput.addEventListener("change", () => {
       const file = fileInput.files[0];
@@ -315,12 +328,8 @@
       }
 
       if (enteredExt === "mp3") {
-        isLaunching = true;
         terminalBox.classList.add("hidden");
         bgVideo.classList.add("fade-out");
-
-        // const popups = document.querySelectorAll(".popup-video");
-        // popups.forEach((p) => p.classList.add("fade-out"));
 
         const fileURL = URL.createObjectURL(file);
         player.src = fileURL;
@@ -328,9 +337,12 @@
 
         setTimeout(() => {
           bgVideo.pause();
-          // popups.forEach((p) => p.remove());
+          bgVideo.style.display = "none";
+          terminalBox.style.display = "none";
+          window.getSelection().removeAllRanges();
           player.play();
           bgImage.classList.add("visible");
+          canSpawnVideos = true;
         }, 3000);
       } else {
         statusText.textContent = `ОШИБКА`;
@@ -344,38 +356,30 @@
       }
     });
 
-    document.addEventListener("click", (e) => {
-      if ((!isLaunching && e.target.closest("#terminalBox")) || POPUP_VIDEOS.length === 0) {
+    function spawnPopupVideo(videoIndex) {
+      if (!canSpawnVideos || !POPUP_VIDEOS[videoIndex]) {
         return;
       }
 
-      const randomIdx = Math.floor(Math.random() * POPUP_VIDEOS.length);
-      const selectedSrc = POPUP_VIDEOS[randomIdx];
+      const selectedItem = POPUP_VIDEOS[videoIndex];
 
       const vid = document.createElement("video");
-      vid.src = selectedSrc;
+      vid.src = cachedBlobs[selectedItem.src] || selectedItem.src;
       vid.className = "popup-video";
       vid.autoplay = true;
       vid.loop = true;
       vid.muted = true;
       vid.playsInline = true;
-      vid.preload = "auto";
       vid.style.visibility = "hidden";
 
       document.body.appendChild(vid);
 
-      function seamlessLoop() {
-        if (!document.body.contains(vid)) return;
-        if (vid.duration && vid.currentTime >= vid.duration - 0.05) {
-          vid.currentTime = 0;
-        }
-        requestAnimationFrame(seamlessLoop);
-      }
-
       vid.addEventListener("loadedmetadata", () => {
-        const vidW = vid.videoWidth || 240;
-        const vidH = vid.videoHeight || 140;
-        const termRect = terminalBox.getBoundingClientRect();
+        const currentScale = selectedItem.scale || 1;
+        const vidW = Math.round((vid.videoWidth || 240) * currentScale);
+        const vidH = Math.round((vid.videoHeight || 140) * currentScale);
+        vid.style.width = vidW + "px";
+        vid.style.height = vidH + "px";
 
         let x = 0;
         let y = 0;
@@ -390,13 +394,6 @@
 
           const candidate = { left: x, top: y, right: x + vidW, bottom: y + vidH };
 
-          const overlapsTerminal = !isLaunching && !(
-            candidate.right <= termRect.left ||
-            candidate.left >= termRect.right ||
-            candidate.bottom <= termRect.top ||
-            candidate.top >= termRect.bottom
-          );
-
           const overlapsOthers = placedRects.some((r) => !(
             candidate.right <= r.left ||
             candidate.left >= r.right ||
@@ -404,7 +401,7 @@
             candidate.top >= r.bottom
           ));
 
-          if (!overlapsTerminal && !overlapsOthers) {
+          if (!overlapsOthers) {
             placedRects.push(candidate);
             foundSpot = true;
             break;
@@ -420,8 +417,16 @@
         vid.style.top = y + "px";
         vid.style.visibility = "visible";
         vid.play().catch(() => {});
-        requestAnimationFrame(seamlessLoop);
       }, { once: true });
+    }
+
+    document.addEventListener("click", () => {
+      spawnPopupVideo(0);
+    });
+
+    document.addEventListener("contextmenu", (e) => {
+      e.preventDefault();
+      spawnPopupVideo(1);
     });
 
     function waitAllMedia() {
@@ -456,6 +461,17 @@
         }
       });
 
+      POPUP_VIDEOS.forEach((item) => {
+        tasks.push(
+          fetch(item.src)
+            .then((res) => res.blob())
+            .then((blob) => {
+              cachedBlobs[item.src] = URL.createObjectURL(blob);
+            })
+            .catch(() => {})
+        );
+      });
+
       const safetyTimeout = new Promise((resolve) => setTimeout(resolve, 10000));
 
       Promise.race([Promise.all(tasks), safetyTimeout]).then(() => {
@@ -467,6 +483,7 @@
   </script>
 
 
+
+
 </body>
 </html>
-launch
